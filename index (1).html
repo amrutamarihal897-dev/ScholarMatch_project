@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ScholarMatch – Scholarship & Scheme Eligibility Checker</title>
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--navy:#0b2a5b;--ink:#17233c;--mute:#5b6781;--line:#dbe2ee;--bg:#f5f8fc;--card:#fff;--ok:#117a3d;--okbg:#e6f6ec;--bad:#b3261e;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans Kannada",Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--navy)}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+nav{max-width:1100px;margin:auto;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center}
+nav .brand{font-weight:800;font-size:1.2rem;margin-right:auto;color:#fff;text-decoration:none}
+nav a,nav button{color:#fff;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:.3rem .2rem}
+nav a:hover,nav button:hover{text-decoration:underline}
+main{max-width:1100px;margin:auto;padding:1.2rem 1rem 3rem}
+h1{font-size:1.8rem;color:var(--navy);margin:.2rem 0 .8rem}h2{font-size:1.25rem;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:1rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.hero{background:var(--navy);color:#fff;border-radius:12px;padding:2rem 1.2rem;margin-bottom:1rem}
+.hero h1{color:#fff;font-size:2.1rem}.hero p{max-width:60ch}
+label{display:block;font-weight:600;margin:.7rem 0 .2rem}
+input,select,textarea{width:100%;padding:.6rem;border:1px solid #9aa8c2;border-radius:6px;font:inherit;background:#fff}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #7aa7ff;outline-offset:1px}
+.form{max-width:560px}.two{display:grid;gap:0 1rem;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:.6rem 1.1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;margin:.5rem .4rem .2rem 0}
+.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn.sm{padding:.3rem .7rem;font-size:.9rem}
+.err{color:var(--bad);font-size:.9rem;margin:.2rem 0}.msg{background:var(--okbg);color:var(--ok);padding:.5rem .8rem;border-radius:6px}
+.tag{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.82rem;font-weight:700;margin:0 .3rem .3rem 0}
+.t-yes{background:var(--okbg);color:var(--ok)}.t-no{background:var(--badbg);color:var(--bad)}.t-more{background:var(--warnbg);color:var(--warn)}.t-info{background:#e6edf9;color:var(--navy)}
+.demo{background:var(--warnbg);color:var(--warn);padding:.4rem .8rem;border-radius:6px;font-size:.9rem;margin-bottom:1rem}
+.crit{display:flex;gap:.6rem;padding:.5rem .6rem;border-radius:6px;margin:.3rem 0}
+.crit.yes{background:var(--okbg)}.crit.no{background:var(--badbg)}.crit.more{background:var(--warnbg)}
+.crit b{font-size:1.1rem;width:1.3rem;flex:none}.yes b{color:var(--ok)}.no b{color:var(--bad)}.more b{color:var(--warn)}
+.crit small{display:block;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}.bar>*{flex:1 1 150px;margin:0}
+table{width:100%;border-collapse:collapse}td,th{padding:.5rem;border-bottom:1px solid var(--line);text-align:left}
+.stat{font-size:2rem;font-weight:800;color:var(--navy)}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:1rem}
+</style></head><body>
+<header><nav id="nav" aria-label="Main"></nav></header>
+<main id="app" tabindex="-1"></main>
+<footer>ScholarMatch student project. Not a government website. Results are guidance only.</footer>
+<script>
+// ---------- storage ----------
+const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- i18n (add a new language by adding a key here) ----------
+const I18N={en:{home:'Home',check:'Check eligibility',dash:'Dashboard',saved:'Saved',track:'Tracking',profile:'Profile',login:'Login',register:'Register',logout:'Logout',admin:'Admin',about:'About',contact:'Contact',privacy:'Privacy'},
+kn:{home:'ಮುಖಪುಟ',check:'ಅರ್ಹತೆ ಪರಿಶೀಲಿಸಿ',dash:'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',saved:'ಉಳಿಸಿದವು',track:'ಟ್ರ್ಯಾಕಿಂಗ್',profile:'ಪ್ರೊಫೈಲ್',login:'ಲಾಗಿನ್',register:'ನೋಂದಣಿ',logout:'ಲಾಗ್ ಔಟ್',admin:'ಅಡ್ಮಿನ್',about:'ನಮ್ಮ ಬಗ್ಗೆ',contact:'ಸಂಪರ್ಕ',privacy:'ಗೌಪ್ಯತೆ'}};
+let lang=L('lang','en');const t=k=>(I18N[lang]||I18N.en)[k]||I18N.en[k]||k;
+
+// scheme data
+const STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+const LEVELS=['Class 11-12','Diploma','Undergraduate','Postgraduate','PhD'];
+const CATS=['General','OBC','SC','ST','EWS','Category 1','2A','2B','3A','3B','Minority'];
+const G=[['School Education','Primary School|Middle School|High School|SSLC / Class 10|PUC / Class 11 and 12'],['Diploma and Technical','Polytechnic Diploma|Engineering Diploma|Technical and Vocational|ITI'],['Undergraduate','B.A.|B.Com.|B.Sc.|B.E. / B.Tech|BBA|BCA|B.Pharm|MBBS|BDS|B.Ed.|B.Arch.|BSW|Other Undergraduate'],['Postgraduate','M.A.|M.Com.|M.Sc.|M.E. / M.Tech|MBA|MCA|M.Pharm|MD / MS|M.Ed.|M.Arch.|Other Postgraduate'],['Research','M.Phil.|Ph.D.|Research Fellowships|Postdoctoral Fellowships'],['Professional and Special','Nursing|Law (LLB / LLM)|Agriculture|Veterinary Science|Hotel Management|Design|Allied Health Sciences|Other Professional']];
+const grp=i=>G[i][1].split('|'),DEG=G.flatMap((x,i)=>grp(i));
+const UGP=[...grp(2),...grp(3),...grp(5)],TECH=['B.E. / B.Tech','Polytechnic Diploma','Engineering Diploma'],POST=['PUC / Class 11 and 12',...grp(1),...UGP,'Ph.D.'];
+const R=(l,f,o,v)=>({l,f,o,v}),deg=d=>R('Course is covered by this scheme','degree','in',d),inc=v=>R('Family income is ₹'+v.toLocaleString('en-IN')+' or less','income','<=',v);
+const S=(id,name,type,state,end,benefit,note,rules,url)=>({id,name,type,state,end,benefit,desc:'Other conditions to confirm: '+note,rules,url,level:'Post-matric',docs:['Income certificate','Previous marks card','Admission or bonafide certificate'].concat(type==='State'?['Caste certificate','Domicile proof']:[]),source:url,verified:'Checked 23 Dec 2026 from public sources; confirm on the portal'});
+const NSP='https://scholarships.gov.in',SSP='https://ssp.karnataka.gov.in';
+let SCHEMES=L('schemes2',null)||[
+S(1,'PM-USP Central Sector Scheme (CSSS)','Central','All India','2026-12-31','₹12,000 a year in graduation, ₹20,000 at higher levels','above the 80th percentile in Class 12; regular course.',[deg(UGP),inc(450000)],NSP),
+S(2,'AICTE Pragati Scholarship for Girls','Central','All India','2026-12-31','₹50,000 a year','AICTE-approved college; 1st year or lateral entry; maximum two girls per family. Sources differ on the deadline.',[deg(TECH),R('Gender is female','gender','==','Female'),inc(800000)],NSP),
+S(3,'AICTE Saksham Scholarship','Central','All India','2026-12-31','₹50,000 a year','disability of 40% or more; AICTE-approved college; 1st year or lateral entry. Check the deadline.',[deg(TECH),R('Has a disability','disability','==','Yes'),inc(800000)],NSP),
+S(4,'Karnataka SSP Post-Matric (SC)','State','Karnataka','2027-01-31','Varies by course','valid caste and income certificates.',[deg(POST),R('Domicile is Karnataka','state','==','Karnataka'),R('Category is SC','category','==','SC'),inc(250000)],SSP),
+S(5,'Karnataka SSP Post-Matric (ST)','State','Karnataka','2026-12-31','Varies by course','valid caste and income certificates.',[deg(POST),R('Domicile is Karnataka','state','==','Karnataka'),R('Category is ST','category','==','ST'),inc(250000)],SSP)];
+
+const covers=(s,d)=>s.rules.some(r=>r.f==='degree'&&r.v.includes(d));
+// ---------- Explainable Eligibility Engine ----------
+function evalRule(r,p){
+  const raw=p[r.f];
+  if(raw===undefined||raw===null||raw===''){return{s:'more',why:'We need your '+r.f.replace('pct','academic percentage')+' to check this.'}}
+  const val=['income','pct'].includes(r.f)?Number(raw):raw;let ok;
+  if(r.o==='<=')ok=val<=r.v;else if(r.o==='>=')ok=val>=r.v;else if(r.o==='in')ok=r.v.includes(val);else ok=val===r.v;
+  const shown=r.f==='income'?'₹'+Number(val).toLocaleString('en-IN'):r.f==='pct'?val+'%':val;
+  return{s:ok?'yes':'no',why:'Your value: '+shown+(ok?' meets this condition.':' does not meet this condition.')};
+}
+function check(sc,p){
+  const items=sc.rules.map(r=>({label:r.l,...evalRule(r,p)}));
+  if(sc.state!=='All India'&&sc.type==='State'&&p.state&&p.state!==sc.state&&!sc.rules.some(r=>r.f==='state'))items.push({label:'Applicable in '+sc.state,s:'no',why:'Your domicile is '+p.state+'.'});
+  const overall=items.some(i=>i.s==='no')?'no':items.some(i=>i.s==='more')?'more':'yes';
+  return{items,overall};
+}
+const OV={yes:['Potentially eligible','t-yes'],more:['More information required','t-more'],no:['Not eligible','t-no']};
+
+// ---------- state ----------
+let user=L('session',null);
+const users=()=>L('users',[]);const P=()=>L('profile_'+(user?.email),{});
+const savedIds=()=>L('saved_'+user.email,[]);const docState=()=>L('docs_'+user.email,{});const trackSt=()=>L('track_'+user.email,{});
+const daysLeft=d=>Math.ceil((new Date(d)-new Date(new Date().toDateString()))/864e5);
+const fmt=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const needLogin=()=>{if(!user){go('login');return true}};
+const go=h=>{location.hash=h};
+
+// ---------- nav ----------
+function nav(){
+  const a=(h,k)=>`<a href="#${h}">${t(k)}</a>`;
+  $('#nav').innerHTML=`<a class="brand" href="#home">🎓 ScholarMatch</a>`+
+  (user?.role==='admin'?a('admin-dashboard','admin')+`<button onclick="logout()">${t('logout')}</button>`:
+   user?a('dashboard','dash')+'<a href="#degrees">Degrees</a>'+a('check','check')+a('saved','saved')+a('track','track')+a('profile','profile')+`<button onclick="logout()">${t('logout')}</button>`:
+   a('home','home')+'<a href="#degrees">Degrees</a>'+a('login','login')+a('register','register')+a('admin-login','admin'))+
+  `<select aria-label="Language" style="width:auto;padding:.2rem" onchange="lang=this.value;W('lang',lang);route()"><option value="en">English</option><option value="kn" ${lang==='kn'?'selected':''}>ಕನ್ನಡ</option></select>`;
+}
+function logout(){user=null;localStorage.removeItem('session');go('home');route()}
+
+// ---------- form helpers ----------
+const field=(id,label,type='text',extra='',val='')=>`<label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" value="${esc(val)}" ${extra}><div class="err" id="e_${id}"></div>`;
+const sel=(id,label,opts,val='',req=true)=>`<label for="${id}">${label}</label><select id="${id}" ${req?'required':''}><option value="">Select…</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const setErr=(id,m)=>{const e=$('#e_'+id);if(e)e.textContent=m;return !m};
+
+// ---------- pages ----------
+const pages={
+degrees(i){const d=DEG[i];if(!d)return'<h1>Explore Scholarships by Degree</h1>'+G.map((x,g)=>`<h2>${x[0]}</h2><div class="grid">${grp(g).map(n=>`<a class="card" href="#degrees/${DEG.indexOf(n)}"><b>🎓 ${n}</b><br>${SCHEMES.filter(s=>covers(s,n)).length} listed</a>`).join('')}</div>`).join('');
+const p={...(user?P():{}),degree:d},list=SCHEMES.filter(s=>covers(s,d));
+return`<p><a href="#degrees">All degrees</a></p><h1>${d} Scholarships</h1>${list.map(s=>{const r=check(s,p);return`<div class="card"><span class="tag ${OV[r.overall][1]}">${OV[r.overall][0]}</span><span class="tag t-info">${s.type}</span><h2><a href="#scheme/${s.id}">${esc(s.name)}</a></h2>${esc(s.benefit)}<br>State: ${esc(s.state)}<br>Deadline: ${fmt(s.end)}</div>`}).join('')||'<div class="card">No scholarships listed yet for this course.</div>'}`},
+
+home:()=>`<div class="hero"><h1>Find scholarships you may qualify for, and see exactly why.</h1><p>Enter your details once. ScholarMatch checks every condition of each scheme and shows what you meet, what you miss and what we still need to know.</p><a class="btn alt" href="#${user?'check':'register'}">${user?'Check eligibility':'Create free account'}</a></div>
+<div class="demo">Scholarship details were checked on 23 December 2026 from public sources. Confirm on the official portal. Accounts are saved only in this browser, so use a test password.</div>
+<div class="grid"><div class="card"><h2>🧾 Explained results</h2><p>Every condition gets a green tick, red cross or “More information required”.</p></div><div class="card"><h2>🗺️ All states and UTs</h2><p>Central, state, domicile-based and institution schemes in one place.</p></div><div class="card"><h2>🔒 Private by design</h2><p>We never ask for portal passwords, OTPs or bank details.</p></div></div>`,
+
+register:()=>`<h1>${t('register')}</h1><form class="form card" id="f" novalidate>${field('name','Full name','text','required autocomplete="name"')}${field('email','Email address','email','required autocomplete="email"')}${field('mobile','Mobile number','tel','required inputmode="numeric" maxlength="10" placeholder="10 digits"')}${field('pw','Password','password','required autocomplete="new-password"')}<small>At least 8 characters with a letter and a number.</small>${sel('state','State / UT',STATES)}${field('district','District')}${field('college','College / institution')}${field('usn','Student ID / USN (optional)','text','')}<button class="btn">Create account</button></form>`,
+login:()=>`<h1>${t('login')}</h1><form class="form card" id="f" novalidate>${field('email','Email address','email','required')}${field('pw','Password','password','required')}<div class="err" id="e_form"></div><button class="btn">${t('login')}</button> <a href="#register">Need an account?</a></form>`,
+'admin-login':()=>`<h1>Admin login</h1><p class="demo">Demo credentials: admin@scholarmatch.demo / Admin@123. Real admin accounts will use role-based access on the server.</p><form class="form card" id="f" novalidate>${field('email','Admin email','email','required')}${field('pw','Password','password','required')}<div class="err" id="e_form"></div><button class="btn">Log in</button></form>`,
+
+dashboard(){if(needLogin())return'';const p=P(),s=savedIds(),tr=trackSt(),soon=SCHEMES.filter(x=>daysLeft(x.end)>=0&&daysLeft(x.end)<=30);
+ const done=Object.values(p).filter(Boolean).length>=8;
+ return`<h1>Hello, ${esc(user.name.split(' ')[0])}</h1>${done?'':`<div class="card t-more">Complete your <a href="#profile">eligibility profile</a> to get accurate results.</div>`}
+ <div class="grid"><div class="card"><div class="stat">${SCHEMES.length}</div>Schemes in database</div><div class="card"><div class="stat">${s.length}</div><a href="#saved">Saved</a></div><div class="card"><div class="stat">${Object.keys(tr).length}</div><a href="#track">Applications tracked</a></div></div>
+ <h2>Upcoming deadlines (30 days)</h2>${soon.length?soon.map(x=>`<div class="card">⏰ <a href="#scheme/${x.id}">${esc(x.name)}</a>: closes ${fmt(x.end)} (${daysLeft(x.end)} days left)</div>`).join(''):'<p>No deadlines in the next 30 days.</p>'}
+ <a class="btn" href="#check">Check eligibility</a>`},
+
+profile(){if(needLogin())return'';const p=P();
+ return`<h1>Eligibility profile</h1><form class="form card" id="f" novalidate><div class="two">${sel('level','Education level',LEVELS,p.level)}${sel('degree','Degree / class',DEG,p.degree)}<div>${field('course','Course','text','required',p.course)}</div></div><div class="two">${field('year','Current year / semester','text','required',p.year)}${sel('category','Category',CATS,p.category)}</div><div class="two">${field('income','Annual family income (₹)','number','required min="0" step="1000"',p.income)}${sel('gender','Gender',['Female','Male','Other'],p.gender)}</div><div class="two">${sel('state','State / domicile',STATES,p.state||user.state)}${field('pct','Academic percentage','number','required min="0" max="100" step="0.1"',p.pct)}</div><div class="two">${sel('area','Rural / urban',['Rural','Urban'],p.area)}${sel('disability','Disability status (optional)',['No','Yes'],p.disability,false)}</div><button class="btn">Save profile</button><div id="ok"></div></form>`},
+
+check(){if(needLogin())return'';const p=P();if(!p.level)return`<h1>${t('check')}</h1><div class="card">Please <a href="#profile">complete your profile</a> first.</div>`;
+ return`<h1>${t('check')}</h1><div class="card">Checking ${SCHEMES.length} schemes against your profile (${esc(p.level)}, ${esc(p.state)}, ${esc(p.category||'category not set')}).</div><a class="btn" href="#results">See recommended scholarships</a>`},
+
+results(){if(needLogin())return'';const p=P();const f=window._f||{q:'',st:'',sort:'deadline',lv:'',ty:''};
+ let rows=SCHEMES.map(s=>({s,r:check(s,p)})).filter(({s})=>(!f.q||s.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.st||s.status===f.st)&&(!f.lv||s.level===f.lv)&&(!f.ty||s.type===f.ty)&&(!f.ov||true));
+ if(f.ov)rows=rows.filter(x=>x.r.overall===f.ov);
+ rows.sort((a,b)=>f.sort==='state'?a.s.state.localeCompare(b.s.state):f.sort==='level'?a.s.level.localeCompare(b.s.level):f.sort==='type'?a.s.type.localeCompare(b.s.type):new Date(a.s.end)-new Date(b.s.end));
+ const ct=o=>SCHEMES.filter(s=>check(s,p).overall===o).length;
+ return`<h1>Recommended scholarships</h1><div class="demo">Results guide you; only the official portal decides eligibility.</div>
+ <div class="grid"><div class="card"><span class="tag t-yes">Potentially eligible</span><div class="stat">${ct('yes')}</div></div><div class="card"><span class="tag t-more">More information required</span><div class="stat">${ct('more')}</div></div><div class="card"><span class="tag t-no">Not eligible</span><div class="stat">${ct('no')}</div></div></div>
+ <div class="bar"><input id="q" placeholder="Search schemes" aria-label="Search" value="${esc(f.q)}"><select id="ov" aria-label="Result"><option value="">All results</option><option value="yes" ${f.ov==='yes'?'selected':''}>Potentially eligible</option><option value="more" ${f.ov==='more'?'selected':''}>More information required</option><option value="no" ${f.ov==='no'?'selected':''}>Not eligible</option></select><select id="ty" aria-label="Type"><option value="">All types</option>${['Central','State','Institution','Other'].map(x=>`<option ${f.ty===x?'selected':''}>${x}</option>`).join('')}</select><select id="lv" aria-label="Level"><option value="">All levels</option>${LEVELS.map(x=>`<option ${f.lv===x?'selected':''}>${x}</option>`).join('')}</select><select id="sort" aria-label="Sort"><option value="deadline">Sort: deadline</option><option value="state" ${f.sort==='state'?'selected':''}>Sort: state</option><option value="level" ${f.sort==='level'?'selected':''}>Sort: education level</option><option value="type" ${f.sort==='type'?'selected':''}>Sort: scheme type</option></select></div>
+ ${rows.length?rows.map(({s,r})=>`<div class="card"><span class="tag ${OV[r.overall][1]}">${OV[r.overall][0]}</span><span class="tag t-info">${s.type}</span><span class="tag t-info">${esc(s.state)}</span><h2 style="margin:.2rem 0"><a href="#scheme/${s.id}">${esc(s.name)}</a></h2><p>${esc(s.desc)}</p><small>Closes ${fmt(s.end)} · ${daysLeft(s.end)>=0?daysLeft(s.end)+' days left':'Closed'}</small><div>${r.items.map(i=>`<div class="crit ${i.s}"><b aria-hidden="true">${i.s==='yes'?'✔':i.s==='no'?'✘':'?'}</b><div>${esc(i.label)}<small>${esc(i.why)}</small></div></div>`).join('')}</div></div>`).join(''):'<div class="card">No schemes match these filters. Clear the search or change a filter.</div>'}`},
+
+scheme(id){const s=SCHEMES.find(x=>x.id==id);if(!s)return'<h1>Scheme not found</h1>';const p=user?P():{};const r=check(s,p);const sv=user&&savedIds().includes(s.id);
+ return`<h1>${esc(s.name)}</h1><div class="demo">Verify every detail on the official source.</div><span class="tag ${OV[r.overall][1]}">${OV[r.overall][0]}</span><span class="tag t-info">${s.type}</span><span class="tag t-info">${esc(s.state)}</span>
+ <div class="card"><h2>About</h2><p>${esc(s.desc)}</p><p><b>Benefit:</b> ${esc(s.benefit)}</p><p><b>Closes:</b> ${fmt(s.end)}</p><p><b>Source:</b> ${esc(s.source)}<br><b>Last verified:</b> ${esc(s.verified)}</p></div>
+ <div class="card"><h2>Why this result</h2>${r.items.map(i=>`<div class="crit ${i.s}"><b>${i.s==='yes'?'✔':i.s==='no'?'✘':'?'}</b><div>${esc(i.label)}<small>${esc(i.why)}</small></div></div>`).join('')}</div>
+ <div class="card"><h2>How to apply</h2><ol><li>Prepare the documents below.</li><li>Open the official portal.</li><li>Fill in the form there and note your application ID.</li><li>Update your status here.</li></ol>${s.url?`<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">Open official portal</a>`:'<p class="err">Official link not added yet. Admin must add a verified link.</p>'}</div>
+ ${user?`<a class="btn alt" href="#docs/${s.id}">Document checklist</a><button class="btn alt" onclick="toggleSave(${s.id})">${sv?'Remove from saved':'Save scholarship'}</button>`:'<a class="btn" href="#login">Log in to save</a>'}`},
+
+docs(id){if(needLogin())return'';const s=SCHEMES.find(x=>x.id==id);if(!s)return'<h1>Not found</h1>';const d=docState()[id]||[];
+ return`<h1>Documents: ${esc(s.name)}</h1><div class="card"><p>Tick items you have ready. Only your ticks are stored, never the documents.</p>${s.docs.map((x,i)=>`<label style="font-weight:400"><input type="checkbox" style="width:auto" ${d.includes(i)?'checked':''} onchange="tickDoc(${id},${i},this.checked)"> ${esc(x)}</label>`).join('')}</div><a href="#scheme/${id}">Back to scheme</a>`},
+
+saved(){if(needLogin())return'';const ids=savedIds();return`<h1>${t('saved')}</h1>${ids.length?ids.map(i=>{const s=SCHEMES.find(x=>x.id===i);return s?`<div class="card"><a href="#scheme/${s.id}"><b>${esc(s.name)}</b></a><br>Closes ${fmt(s.end)}<br><button class="btn sm alt" onclick="toggleSave(${s.id})">Remove</button></div>`:''}).join(''):'<div class="card">Nothing saved yet. Open a scheme and choose “Save scholarship”.</div>'}`},
+
+track(){if(needLogin())return'';const tr=trackSt();const ids=[...new Set([...savedIds(),...Object.keys(tr).map(Number)])];
+ return`<h1>Application tracking</h1>${ids.length?ids.map(i=>{const s=SCHEMES.find(x=>x.id===i);return s?`<div class="card"><b>${esc(s.name)}</b><label for="t${i}">Status</label><select id="t${i}" onchange="setTrack(${i},this.value)">${['Not started','Documents ready','Applied on official portal','Under review','Approved','Rejected'].map(o=>`<option ${(tr[i]||'Not started')===o?'selected':''}>${o}</option>`).join('')}</select></div>`:''}).join(''):'<div class="card">Save a scheme to start tracking it.</div>'}`},
+
+'admin-dashboard'(){if(user?.role!=='admin'){go('admin-login');return''}
+ return`<h1>Admin dashboard</h1><div class="grid"><div class="card"><div class="stat">${users().length}</div>Registered students</div><div class="card"><div class="stat">${SCHEMES.length}</div>Schemes</div><div class="card"><div class="stat">${SCHEMES.filter(s=>daysLeft(s.end)<0).length}</div>Expired schemes</div></div>
+ <div class="card" style="overflow:auto"><h2>Schemes</h2><table><tr><th>Name</th><th>Type</th><th>Closes</th><th></th></tr>${SCHEMES.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.type}</td><td><input type="date" value="${s.end}" style="width:auto" onchange="setEnd(${s.id},this.value)"></td><td><button class="btn sm alt" onclick="delScheme(${s.id})">Delete</button></td></tr>`).join('')}</table></div>
+ <form class="card form" id="f" novalidate><h2>Add scheme (demo)</h2>${field('n','Scheme name','text','required')}${sel('ty','Type',['Central','State','Institution','Other'])}${sel('lv','Education level',LEVELS)}${field('inc','Income limit (₹, optional)','number','')}${field('url','Official URL (https://…)','url','')}${field('end','Deadline','date','required')}<button class="btn">Add scheme</button></form>
+ <p class="demo">Editing rules, documents and source links will be handled by the admin API once the Spring Boot backend is connected.</p>`},
+
+about:()=>`<h1>${t('about')}</h1><div class="card"><p>ScholarMatch helps students across India find scholarships and schemes and understand every eligibility condition. We do not decide eligibility. Official portals do.</p></div>`,
+contact:()=>`<h1>${t('contact')}</h1><form class="form card" id="f" novalidate>${field('name','Your name','text','required')}${field('email','Email','email','required')}<label for="m">Message</label><textarea id="m" rows="4" required></textarea><div class="err" id="e_m"></div><button class="btn">Send message</button><div id="ok"></div></form>`,
+privacy:()=>`<h1>Privacy policy</h1><div class="card"><ul><li>This version stores your details only in your browser and does not securely protect passwords.</li><li>We never ask for NSP, SSP or other portal passwords, OTPs or bank credentials.</li><li>We do not store identity documents. The checklist stores only ticks.</li><li>You can delete your account and all data at any time.</li></ul><button class="btn alt" onclick="delAccount()">Delete my account</button></div>`
+};
+
+// ---------- actions ----------
+function toggleSave(id){if(!user)return go('login');let s=savedIds();s=s.includes(id)?s.filter(x=>x!==id):[...s,id];W('saved_'+user.email,s);route()}
+function tickDoc(id,i,on){const d=docState();let a=d[id]||[];a=on?[...new Set([...a,i])]:a.filter(x=>x!==i);d[id]=a;W('docs_'+user.email,d)}
+function setTrack(id,v){const t=trackSt();t[id]=v;W('track_'+user.email,t)}
+function delAccount(){if(!user||!confirm('Delete your account and all saved data?'))return;const e=user.email;W('users',users().filter(u=>u.email!==e));['profile_','saved_','docs_','track_'].forEach(p=>localStorage.removeItem(p+e));logout()}
+function setEnd(id,v){SCHEMES.find(s=>s.id===id).end=v;W('schemes2',SCHEMES)}
+function delScheme(id){if(confirm('Delete this scheme?')){SCHEMES=SCHEMES.filter(s=>s.id!==id);W('schemes2',SCHEMES);route()}}
+
+function bind(page){
+ const f=$('#f');
+ if(page==='results'){['q','ov','ty','lv','sort'].forEach(k=>{const e=$('#'+k);e&&e.addEventListener(k==='q'?'input':'change',()=>{window._f={q:$('#q').value,ov:$('#ov').value,ty:$('#ty').value,lv:$('#lv').value,sort:$('#sort').value};const pos=$('#q').selectionStart;route(true);const q=$('#q');q.focus();q.setSelectionRange(pos,pos)})});return}
+ if(!f)return;
+ f.onsubmit=e=>{e.preventDefault();const v=id=>($('#'+id)?.value||'').trim();
+  if(page==='register'){let ok=true;
+   ok&=setErr('name',v('name').length<2?'Enter your full name.':'');
+   ok&=setErr('email',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))?'':'Enter a valid email address.');
+   ok&=setErr('mobile',/^[6-9]\d{9}$/.test(v('mobile'))?'':'Enter a 10-digit Indian mobile number.');
+   ok&=setErr('pw',/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(v('pw'))?'':'Use 8+ characters with a letter and a number.');
+   if(!v('state')){alert('Select your state or UT.');ok=false}
+   if(users().some(u=>u.email===v('email').toLowerCase())){setErr('email','This email is already registered.');ok=false}
+   if(!ok)return;
+   const u={name:v('name'),email:v('email').toLowerCase(),mobile:v('mobile'),pw:btoa(v('pw')),state:v('state'),district:v('district'),college:v('college'),usn:v('usn'),role:'student'};
+   W('users',[...users(),u]);user=u;W('session',u);go('profile');route()}
+  if(page==='login'){const u=users().find(x=>x.email===v('email').toLowerCase()&&x.pw===btoa(v('pw')));
+   if(!u)return setErr('form','Email or password is incorrect.');user=u;W('session',u);go('dashboard')}
+  if(page==='admin-login'){if(v('email')==='admin@scholarmatch.demo'&&v('pw')==='Admin@123'){user={name:'Admin',email:'admin',role:'admin'};W('session',user);go('admin-dashboard')}else setErr('form','Admin credentials are incorrect.')}
+  if(page==='profile'){const p={};['degree','level','course','year','category','income','gender','state','pct','area','disability'].forEach(k=>p[k]=v(k));
+   if(!p.degree||!p.level||!p.category||!p.gender||!p.state||!p.area||!p.course||!p.year)return setErr('income','Fill in all required fields.');
+   if(p.income<0||p.pct<0||p.pct>100||p.pct==='')return setErr('pct','Percentage must be between 0 and 100.');
+   W('profile_'+user.email,p);$('#ok').innerHTML='<p class="msg">Profile saved. <a href="#check">Check eligibility</a></p>'}
+  if(page==='contact'){if(v('m').length<5)return setErr('m','Write a short message.');$('#ok').innerHTML='<p class="msg">Thanks. Your message was recorded (demo).</p>';f.reset()}
+  if(page==='admin-dashboard'){if(!v('n')||!v('end'))return setErr('n','Name and deadline are required.');if(v('url')&&!/^https:\/\//.test(v('url')))return setErr('url','Use a secure https:// link.');
+   SCHEMES.push({id:Date.now(),name:v('n'),type:v('ty')||'Other',state:'All India',level:v('lv')||'Undergraduate',desc:'Added by admin (demo).',benefit:'To be added',rules:v('inc')?[{l:'Annual family income is ₹'+Number(v('inc')).toLocaleString('en-IN')+' or less',f:'income',o:'<=',v:Number(v('inc'))}]:[],docs:['To be added'],start:new Date().toISOString().slice(0,10),end:v('end'),url:v('url'),source:'Added by admin',verified:'Not verified'});W('schemes2',SCHEMES);route()}
+ }
+}
+
+// ---------- router ----------
+function route(keep){
+ user=L('session',null);nav();
+ const [page,arg]=(location.hash.slice(1)||'home').split('/');
+ const fn=pages[page]||pages.home;
+ $('#app').innerHTML=fn(arg);bind(page);if(!keep)window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{window._f=null;route()});
+route();
+</script></body></html>
